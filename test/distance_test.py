@@ -3,6 +3,25 @@ import numpy as np
 import bct
 
 
+def test_findwalks_counts_each_length():
+    cij = np.array([[0, 1, 0],
+                    [1, 0, 1],
+                    [0, 1, 0]])
+    walks, total, counts = bct.findwalks(cij)
+
+    np.testing.assert_array_equal(walks[:, :, 0], cij)
+    np.testing.assert_array_equal(counts, [4, 6, 8])
+    assert total == 18
+
+
+def test_findwalks_single_node():
+    walks, total, counts = bct.findwalks(np.zeros((1, 1)))
+
+    np.testing.assert_array_equal(walks, np.zeros((1, 1, 1)))
+    np.testing.assert_array_equal(counts, [0])
+    assert total == 0
+
+
 def test_breadthdist():
     x = load_sample(thres=.02)
     r, d = bct.breadthdist(x)

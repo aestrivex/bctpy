@@ -631,12 +631,13 @@ def findwalks(CIJ):
 
     Returns
     -------
-    Wq : NxNxQ np.ndarray
-        Wq[i,j,q] is the number of walks from i to j of length q
+    Wq : NxNxN np.ndarray
+        Wq[i,j,q-1] is the number of walks from i to j of length q,
+        for q from 1 to N.
     twalk : int
         total number of walks found
-    wlq : Qx1 np.ndarray
-        walk length distribution as a function of q
+    wlq : (N,) np.ndarray
+        wlq[q-1] is the total number of walks of length q.
 
     Notes
     -----
@@ -646,7 +647,7 @@ def findwalks(CIJ):
     n = len(CIJ)
     Wq = np.zeros((n, n, n))
     CIJpwr = CIJ.copy()
-    Wq[:, :, 1] = CIJ
+    Wq[:, :, 0] = CIJ
     for q in range(1, n):
         CIJpwr = np.dot(CIJpwr, CIJ)
         Wq[:, :, q] = CIJpwr

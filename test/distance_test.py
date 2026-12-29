@@ -36,6 +36,21 @@ def test_distance_bin():
     assert np.sum(d) == 30506  # deals with diagonals differently
 
 
+def test_distance_bin_dense_matrix():
+    from scipy.sparse import csr_matrix
+
+    # todense() returns a matrix, whose * operator is matrix multiplication.
+    graph = csr_matrix([[0, 1, 0, 0],
+                        [1, 0, 1, 0],
+                        [0, 1, 0, 0],
+                        [0, 0, 0, 0]])
+    expected = [[0, 1, 2, np.inf],
+                [1, 0, 1, np.inf],
+                [2, 1, 0, np.inf],
+                [np.inf, np.inf, np.inf, 0]]
+    np.testing.assert_array_equal(bct.distance_bin(graph.todense()), expected)
+
+
 def test_distance_wei():
     x = load_sample(thres=.02)
     d, e = bct.distance_wei(x)

@@ -244,7 +244,7 @@ def distance_bin(G):
         D += n * L
         n += 1
         nPATH = np.dot(nPATH, G)
-        L = (nPATH != 0) * (D == 0)
+        L = (nPATH != 0) & (D == 0)
 
     D[D == 0] = np.inf  # disconnected nodes are assigned d=inf
     np.fill_diagonal(D, 0)

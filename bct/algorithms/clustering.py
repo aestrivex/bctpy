@@ -769,10 +769,8 @@ def path_transitivity(W, transform=None):
         for j in range(i+1, n):
 
             x = 0
-            path = retrieve_shortest_path(i, j, hops, pmat)
+            path = np.ravel(retrieve_shortest_path(i, j, hops, pmat))
             k = len(path)
-            print(path)
-            print(k)
 
             for t in range(k-1):
                 for l in range(t+1, k):

@@ -87,3 +87,16 @@ def test_navigation_wu():
     #this procedure of random centroid generation generates a random reachability which is usually around 45-60%
     #but not guaranteed
 
+
+def test_search_information():
+    # path 0 - 1 - 2: the walker only has a choice (1 bit) at node 1
+    x = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])
+    si = bct.search_information(x)
+    expected = [[np.nan, 0, 1], [1, np.nan, 1], [1, 0, np.nan]]
+    assert np.allclose(si, expected, equal_nan=True)
+
+    # directed cycle 0 -> 1 -> 2 -> 0 with the shortcut 0 -> 2
+    x = np.array([[0, 1, 1], [0, 0, 1], [1, 0, 0]])
+    si = bct.search_information(x)
+    expected = [[np.nan, 1, 1], [0, np.nan, 0], [0, 1, np.nan]]
+    assert np.allclose(si, expected, equal_nan=True)

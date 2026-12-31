@@ -788,7 +788,7 @@ def search_information(adjacency, transform=None, has_memory=False):
     for i in range(N):
         for j in range(N):
             if (j > i and flag_triu) or (not flag_triu and i != j):
-                path = retrieve_shortest_path(i, j, hops, Pmat)
+                path = np.ravel(retrieve_shortest_path(i, j, hops, Pmat))
                 lp = len(path) - 1
                 if flag_triu:
                     if np.any(path):

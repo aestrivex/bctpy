@@ -208,3 +208,34 @@ def test_modularity_dir_bug71():
     x = np.loadtxt(fpath, int, delimiter=',')
 
     bct.modularity_dir(x)
+
+
+def test_link_communities_ties():
+    # chain of three triangles, neighbouring triangles share a node
+    x = np.zeros((7, 7))
+    for i, j in [(0, 1), (0, 2), (1, 2), (2, 3), (2, 4), (3, 4),
+                 (4, 5), (4, 6), (5, 6)]:
+        x[i, j] = x[j, i] = 1
+    M = bct.link_communities(x)
+    assert np.array_equal(M, [[1, 1, 1, 0, 0, 0, 0],
+                              [0, 0, 1, 1, 1, 0, 0],
+                              [0, 0, 0, 0, 1, 1, 1]])
+
+
+def test_link_communities_weighted():
+    # two triangles that share node 2
+    x = np.zeros((5, 5))
+    for i, j, w in [(0, 1, .5), (0, 2, .6), (1, 2, .3),
+                    (2, 3, .7), (2, 4, .4), (3, 4, .9)]:
+        x[i, j] = x[j, i] = w
+    M = bct.link_communities(x)
+    assert np.array_equal(M, [[1, 1, 1, 0, 0], [0, 0, 1, 1, 1]])
+
+
+def test_link_communities_directed():
+    # node 0 has no outgoing links, result of the matlab version
+    x = np.zeros((5, 5))
+    for i, j in [(1, 0), (1, 2), (1, 3), (1, 4), (2, 1), (3, 2), (4, 2)]:
+        x[i, j] = 1
+    M = bct.link_communities(x)
+    assert np.array_equal(M, [[0, 1, 1, 1, 1]])

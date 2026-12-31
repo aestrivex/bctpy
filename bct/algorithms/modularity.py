@@ -273,11 +273,15 @@ def link_communities(W, type_clustering='single'):
     if type_clustering not in ('single', 'complete'):
         raise BCTParamError('Unrecognized clustering type')
 
-    # set diagonal to mean weights
+    # set diagonal to the mean weight of the links of each node, which is the
+    # average of its in-links and out-links if it has both
     np.fill_diagonal(W, 0)
-    W[range(n), range(n)] = (
-        np.sum(W, axis=0) / np.sum(np.logical_not(W), axis=0) +
-        np.sum(W.T, axis=0) / np.sum(np.logical_not(W.T), axis=0)) / 2
+    k_in = np.sum(W != 0, axis=0)
+    k_out = np.sum(W != 0, axis=1)
+    mean_in = np.sum(W, axis=0) / np.maximum(k_in, 1)
+    mean_out = np.sum(W, axis=1) / np.maximum(k_out, 1)
+    W[range(n), range(n)] = (mean_in + mean_out) / np.maximum(
+        1 * (k_in > 0) + 1 * (k_out > 0), 1)
 
     # out/in norm squared
     No = np.sum(W**2, axis=1)
@@ -394,26 +398,9 @@ def link_communities(W, type_clustering='single'):
 
         u1, u2 = np.where(ES[np.ix_(U, U)] == np.max(ES[np.ix_(U, U)]))
 
-        if np.size(u1) > 2:
-            # pick one
-            wehr, = np.where((u1 == u2[0]))
-
-            uc = np.squeeze((u1[0], u2[0]))
-            ud = np.squeeze((u1[wehr], u2[wehr]))
-
-            u1 = uc
-            u2 = ud
-
-        #time25 = time.time()
-        #print('copy and max time', time25-time2)
-
-        # get unique links (implementation of matlab sortrows)
-        #ugl = np.array((u1,u2))
-        ugl = np.sort((u1, u2), axis=1)
-        ug_rows = ugl[np.argsort(ugl, axis=0)[:, 0]]
-        # implementation of matlab unique(A, 'rows')
-        unq_rows = np.vstack({tuple(row) for row in ug_rows})
-        V = U[unq_rows]
+        # get unique links
+        # implementation of matlab unique(sortrows(sort([u1 u2], 2)), 'rows')
+        V = U[np.unique(np.sort(np.column_stack((u1, u2)), axis=1), axis=0)]
 
         #time3 = time.time()
         #print('sortrows time', time3-time25)
